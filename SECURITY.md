@@ -16,8 +16,8 @@ the app's control. Treat exported project data according to your organisation's 
 
 ## Reporting a vulnerability
 
-Once the repository is published, use GitHub's private vulnerability reporting
-(Security tab, "Report a vulnerability"). Please do not open a public issue for security
-problems. Until then, contact the maintainer directly.
+Use GitHub's private vulnerability reporting (Security tab, "Report a vulnerability") if it
+is enabled for the repository, or write to spashta_vidyaai@zohomail.in. Please do not open
+a public issue for security problems.
 
 This document describes design intent for an early-stage project and is not a warranty.

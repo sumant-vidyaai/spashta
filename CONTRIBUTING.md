@@ -78,8 +78,11 @@ Include a synthetic sample file that imitates the real export format.
 
 ## Licensing of contributions
 
-This project is licensed under Apache-2.0. By submitting a contribution you agree it is
-licensed under the same terms (Apache-2.0 section 5).
+Spashta is proprietary software (see `LICENSE`). By submitting a contribution you confirm
+that you wrote it or have the right to share it, and you grant Vidyaai a perpetual,
+worldwide, royalty-free, irrevocable licence to use, modify, distribute and sublicense it
+as part of Spashta. You keep the copyright in your own work. If you do not agree, do not
+submit it.
 
 ## Style
 

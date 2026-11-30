@@ -1,13 +1,32 @@
 Copyright (c) 2026 Vidyaai. All rights reserved.
 
 This software and its documentation ("Spashta") are proprietary to Vidyaai.
-No licence is granted to copy, modify, distribute, sublicense, sell, host,
-reverse engineer or create derivative works of Spashta, in whole or in part,
-except as Vidyaai expressly allows in writing or in the terms under which a
-user is given access to the hosted service.
 
-Spashta includes third-party libraries that remain under their own licences.
-See NOTICE.
+1. No licence to copy. No licence is granted to copy, modify, distribute,
+   sublicense, sell, host, reverse engineer or create derivative works of
+   Spashta, in whole or in part, except as Vidyaai expressly allows in writing,
+   as the law allows regardless of this notice, or as stated in section 2.
 
-(Draft notice. Have a lawyer review the wording and confirm the legal name of
-the copyright holder before relying on it.)
+2. Use of the hosted service. People may use the Spashta web application that
+   Vidyaai makes available, free of charge, for their own or their
+   organisation's internal work, under the Terms of use shown on the website.
+   Viewing and forking this repository on GitHub is allowed to the extent
+   GitHub's Terms of Service give that right; that does not grant any other
+   right in section 1.
+
+3. Third-party libraries. Spashta includes third-party libraries that remain
+   under their own licences. See NOTICE and package-lock.json.
+
+4. No warranty. SPASHTA IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF ACCURACY, MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+
+5. Limit of liability. TO THE EXTENT THE LAW ALLOWS, VIDYAAI IS NOT LIABLE FOR
+   ANY CLAIM, LOSS OR DAMAGE ARISING FROM THE USE OF, OR INABILITY TO USE,
+   SPASHTA.
+
+6. Names. "Spashta" and "Vidyaai" are names used by Vidyaai. Names of other
+   products (for example Jira, Azure DevOps, Microsoft Project) belong to their
+   owners and are used only to describe file formats.
+
+Contact: spashta_vidyaai@zohomail.in

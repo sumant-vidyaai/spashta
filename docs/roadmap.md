@@ -35,7 +35,7 @@ CI check on GitHub, trademark search for the name, confirm that Vidyaai owns the
 | 7 | v1.2 | Initiate (BUILT, v1.2.0) | RFI / RFP tracker (overdue against the status date); weighted scoring of vendors or options; ROI, payback, discounted payback, benefit-cost ratio, NPV and IRR (discount rate entered by the user); stakeholder power / interest grid; go / no-go decision record. **Not built yet:** weights-sensitivity check, RFQ type, a go / no-go checklist (only the decision record exists) | Sheets: Scoring, Business case, Stakeholders, RFI-RFP, Go-no-go; Settings: Discount rate (%), Stakeholder high from |
 | 8 | v1.3 | Close, benefits, practice (BUILT: v1.3.0 and v1.3.1) | v1.3.0: closure checklist; lessons-learned register; benefits promised vs realised (benefit performance index and variance); one-page printable closure report. v1.3.1: archive of everything as one zip (CSV files, snapshots, README); **Learn practice mode** (13 quick questions and a four-step case study, answers calculated by the app's own code) | Sheets: Checklist, Lessons, Benefits |
 | 9 | v1.4 | Portfolio and PMO | Projects by phase (stage-gate view); demand vs capacity across projects; prioritisation scoring set by the PMO; risk heat map across projects; reporting discipline (who has not updated); portfolio data-quality view | Tasks / Projects: Phase column |
-| 10 | v1.5 | Tools and connections | Adapters for tools whose real header lines are supplied; "paste your column names" helper; Trello JSON reader if wanted; optional live connections with tokens held in memory only | none |
+| 10 | v1.5 to v1.6 | Tools and connections (partly built, see the sequence below) | Adapters for tools whose real header lines are supplied; "paste your column names" helper; Trello JSON reader if wanted; optional live connections with tokens held in memory only | none |
 
 ## Standing decisions
 - No formula is built from memory: each is confirmed from an independent source and shown with its working.
@@ -46,21 +46,26 @@ CI check on GitHub, trademark search for the name, confirm that Vidyaai owns the
 ## Proposed sequence from v1.3.1 to the end of the roadmap (agreed direction, 2026-11-10)
 Each release is built the same way: confirm formulas from independent sources, build core code with tests, template sheets only appended, check in a browser (desktop and phone, light and dark), upload zips split by destination folder, then the user's live check.
 
-| Step | Version | What | Who |
-|---|---|---|---|
-| A | none | **Real-data validation:** one real Microsoft Project XML file (names changed) and one real export from the user's own tool; fix whatever they show. Confirm Vidyaai owns the project; answer the App Store "vidyaai" question; the phone/Cloudflare issue if it still happens | User sends files; Claude fixes |
-| B | v1.3.2 (BUILT) | **Tidy-up:** first-run screen duplicate buttons and old wording; clearer messages on tabs when no file is loaded; Initiate and Close usable from a workbook that has no tasks yet | Claude |
-| C | v1.4.0 | **BUILT.** **Portfolio part 1:** Phase column and stage-gate view; reporting discipline (who has not updated); portfolio data-quality view | Claude |
-| D | v1.4.1 | **BUILT.** **Portfolio part 2:** prioritisation scoring set by the PMO (reuses weighted scoring); demand vs capacity across projects; risk heat map across projects | Claude |
-| F | v1.6.0 | **BUILT (partly).** **Tools and connections:** Workfront report columns (Task, Ref No., Start Date, Due Date) and status rule when no % complete; Asana CSV adapter (documented columns, no effort data); email lists split on commas. **Waiting on user:** real Smartsheet task export; Workfront Actual Hours unit check | Claude |
-| F4 | v1.6.3 | **BUILT.** Workfront Actual Hours confirmed as hours by the owner; misleading warning replaced | Claude |
-| F3 | v1.6.2 | **BUILT.** **Large Excel files:** a workbook with a sheet over about 500 KB used to hang with no message (the reader's helper is blocked by the security policy); it now loads, with a 30-second limit and a clear message | Claude |
-| F2 | v1.6.1 | **BUILT.** **Project-list import:** load any CSV or Excel list of projects, match columns (suggested, checked by the user), fill the phase and update views on the Portfolio tab | Claude |
-| E | v1.5.0 | **BUILT.** **Finish earlier batches:** weights-sensitivity check for scoring; go / no-go checklist; load an archive back into the app; RFQ type | Claude |
-| F | v1.6.0 | **Tools and connections (old Batch 10):** readers for named tools built only from real header lines the user supplies; "paste your column names" helper; Trello reader if wanted; optional live connections with tokens held in memory only | User supplies real exports first |
-| G | v1.0 label | **Declare general availability** once A and B pass. Version numbers stay as they are; the label means "tested on real data, stable". Decision pending from the user | User decides |
+| Step | Version | Status | What | Who |
+|---|---|---|---|---|
+| B | v1.3.2 | BUILT | **Tidy-up:** first-run screen duplicate buttons and old wording; clearer messages on tabs when no file is loaded; Initiate and Close usable from a workbook that has no tasks yet | Claude |
+| C | v1.4.0 | BUILT | **Portfolio part 1:** Phase column and stage-gate view; reporting discipline; portfolio data-quality view | Claude |
+| D | v1.4.1 | BUILT | **Portfolio part 2:** prioritisation scoring set by the PMO; demand vs capacity across projects; risk heat map across projects | Claude |
+| E | v1.5.0 | BUILT | **Finish earlier batches:** weights-sensitivity check for scoring; go / no-go checklist; load an archive back into the app; RFQ type | Claude |
+| E2 | v1.5.1 to v1.5.2 | BUILT | Contact and Privacy pages; visit counter allowance; feedback line; empty support link setting | Claude |
+| F | v1.6.0 | BUILT | **Tools and connections, part 1:** Workfront report columns (Task, Ref No., Start Date, Due Date) and a status rule when no % complete; Asana CSV adapter (documented columns, no effort data); email lists split on commas | Claude |
+| F2 | v1.6.1 | BUILT | **Project-list import:** any CSV or Excel list of projects, columns matched by the user, fills the phase and update views | Claude |
+| F3 | v1.6.2 | BUILT | **Large Excel files:** a workbook with a big sheet used to hang with no message; it now loads, with a 30-second limit and a clear message | Claude |
+| F4 | v1.6.3 | BUILT | Workfront Actual Hours confirmed as hours by the owner; misleading warning replaced | Claude |
+| F5 | v1.6.4 | BUILT | Tidy-up: Workfront note wording, roadmap order | Claude |
+| F6 | v1.6.5 | BUILT (in the v1.6.6 upload) | Lag and lead on links (Planning tab and MS Project XML); matched MS Project 55/55 on the sample | Claude |
+| F7 | v1.6.6 | BUILT, awaiting upload | Contact email set; LICENSE finished; Terms of use page; contributor terms fixed | Claude |
+| H | not yet | WAITING | **Smartsheet adapter:** needs a real task or Gantt sheet export (the file shared so far was a project register, which the project-list import handles) | User sends a file |
+| A | none | WAITING | **Real-data validation:** one real Microsoft Project XML file (names changed); fix whatever it shows. Also: confirm Vidyaai owns the project; the App Store "vidyaai" question | User sends a file; Claude fixes |
+| I | later | OPTIONAL | "Paste your column names" helper; Trello reader if wanted; optional live connections with tokens held in memory only (biggest and riskiest, only if people ask) | Claude |
+| G | v1.0 label | DECISION | **Declare general availability** once A passes. Version numbers stay as they are; the label means "tested on real data, stable" | User decides |
 
 **Ongoing, optional, user-owned:** custom domain (after the name is settled); trademark registration in classes 9 and 42 with an attorney when commercialising; scrolling the "Spasht" WIPO list; Indian trademark portal check.
 
 
-**Update 10 Nov 2026:** payments, Pro gating and licence keys are on hold (owner: free for now). Remaining: v1.6.0 tools and connections (needs real export header lines), About page wording, owner steps (upload, repo private, domain and email, lawyer review).
+**Update 10 Nov 2026:** payments, Pro gating and licence keys are on hold (owner: free for now). Remaining: Smartsheet adapter and real-data validation (both need files from the owner), About page wording, owner steps (upload, repo private, domain and email, lawyer review).

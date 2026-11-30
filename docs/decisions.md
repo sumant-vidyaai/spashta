@@ -356,3 +356,26 @@ Monetization (paid features) and the contribution link wait until Spashta has a 
 - The owner checked one task in Workfront (planned 8 hours, actual 6 hours, variance 2). The real report showed Actual "6 Hours" but Hours Variance 7.9. So Actual Hours is in hours and the report's own Hours Variance column is the wrong one (it equals Planned minus Actual divided by 60).
 - Spashta does not use that column. The warning that Actual Hours may hold minutes is replaced by a note about the Variance column. Checked on one task only; users are still told to check a few values.
 - Result for the owner's report: 9,423 hours spent against 2,862 budgeted (CPI about 0.3) is the data as reported, not a unit error.
+
+## v1.6.4 – Tidy-up (10 November 2026)
+
+- The Workfront note about the tool's own % complete now shows only when the file has a % complete column. The "date names not confirmed" note is replaced, for Workfront, by a note that Start Date and Due Date matched one real report (report columns are still chosen by whoever built the view).
+- The roadmap sequence table was rewritten in order with a Status column (duplicate and out-of-order rows removed).
+
+## v1.6.5 – Lag and lead on links (24 November 2026)
+
+- Found by comparing the Planning tab with Microsoft Project on the owner's 55-task sample: without lags the tab matched Project's critical flags on 49 of 55 tasks (length 68 days); with the three lagged links included it matched 55 of 55 (length 69 days).
+- Finish-to-start links may now carry a lag (wait) or lead (overlap) in whole counted days. Rules: early start = largest of (predecessor early finish + lag), never before day 0; late finish of the predecessor = smallest of (successor late start − lag); free float uses the lag too. With no lag the rules are unchanged.
+- "Depends on" accepts "A+2d" and "A-1d" (the "d" is required so a hyphenated ID such as W-8 is never read as a lead; an entry that is a known ID is always an ID). Percentage lags, link types other than finish-to-start, and anything else unclear are still reported and not used.
+- Microsoft Project XML: LinkLag is in tenths of a minute and needs a LagFormat (Microsoft's reference: 3 minutes, 5 hours, 7 days, working time; 4, 6, 8 are elapsed; 19 percent). Only working minutes, hours and days (and their "estimated" twins 35, 37, 39) that come to whole days of the file's MinutesPerDay are read. Elapsed time, weeks, months, percentages, part days, a missing unit or a missing working-day length are counted and left out.
+- Open: the same-task-twice case keeps the longer lag; the sample has no such case. Start-to-start and finish-to-finish are still not supported.
+
+## v1.6.6 – Contact address and legal text finished (30 November 2026)
+
+- The owner supplied the public contact address, spashta_vidyaai@zohomail.in, and chose not to pay a lawyer to review the legal text, asking Claude to finish it. Claude is not a lawyer; this is plain-language drafting, not legal advice, and the owner accepted that risk.
+- `CONTACT_EMAIL` set; the Contact and Privacy pages now show the mail links. SECURITY.md names the address too.
+- LICENSE finished: still proprietary (Vidyaai), plus use of the free hosted service under the Terms, GitHub's own view-and-fork right, no warranty, limit of liability and a names clause. The "have a lawyer review" note was removed.
+- CONTRIBUTING.md still said Apache-2.0 from the earlier licence; it now says contributions are licensed to Vidyaai (owner keeps copyright).
+- New Terms of use page (`#/terms`, footer link) for the free service: what it is, data, use, no warranty, limit of liability, changes, Indian law. No payment, refund or delivery text, because payments are on hold.
+- Not decided and not invented: the legal name and address of Vidyaai (copyright line still says "Vidyaai"), and which city's courts apply (the text says only the laws of India).
+- Open: the Privacy page does not mention Cloudflare's visit counter (removed in v1.5.1 at the owner's request), but the security policy still allows its script. If the counter is switched on, the Privacy page should say so.
