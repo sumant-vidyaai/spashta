@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@spashta/core": "1.6.7",
+    "@spashta/core": "1.7.0",
     "fflate": "^0.8.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
