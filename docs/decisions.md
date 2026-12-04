@@ -383,3 +383,9 @@ Monetization (paid features) and the contribution link wait until Spashta has a 
 ## v1.6.7 – Terms: Indian courts (4 December 2026)
 
 - At the owner's request the Terms of use now say that any legal proceeding about the terms or about Spashta is subject to the exclusive jurisdiction of the courts in India, besides the laws of India already named. No city is named because the owner has not chosen one; the owner may add one later. Same drafting caveat as v1.6.6: not legal advice.
+
+## Release by branch and merge (4 December 2026)
+
+- Claude was given push access to the repository (the Claude GitHub App was installed for it). v1.6.7 was pushed to the branch `release/v1.6.7`, built by Cloudflare as a preview, checked by the owner (Terms page, footer link, contact email, courts-in-India wording), then fast-forwarded into `main`. Zip uploads by hand are no longer needed.
+- Finding: the earlier v1.6.6 zip upload never reached the live site. The `packages` folders were uploaded as 146 loose files directly under `packages/`, so `packages/core` and `packages/web` stayed at v1.6.3 while the top-level files (LICENSE, package.json, docs) did arrive. The 146 loose files were removed in the same release.
+- Owner review: the owner, who holds a law degree, read the Terms of use and found them correct. This is the owner's own review, not a formal opinion from an independent lawyer.
