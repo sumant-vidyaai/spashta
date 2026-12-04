@@ -3,6 +3,7 @@ import { IndexRuler } from './charts';
 import type { SharedData } from './shared';
 import { Readiness } from './Template';
 import { FixPanel, WhyPanel } from './Drilldown';
+import { ParetoPanel } from './ParetoPanel';
 import { RaidPanel } from './Raid';
 import { GroupFilter } from './Dashboard';
 
@@ -85,6 +86,7 @@ export function OverviewScreen({ shared, onGo, onTryExample }: { shared: SharedD
       </div>
 
       <WhyPanel shared={shared} />
+      <ParetoPanel shared={shared} />
 
       <FixPanel shared={shared} />
 

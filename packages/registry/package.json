@@ -1,6 +1,6 @@
 {
   "name": "@spashta/registry",
-  "version": "1.6.7",
+  "version": "1.7.0",
   "description": "Metric recipe cards (YAML) with a loader and validator.",
   "license": "UNLICENSED",
   "private": true,

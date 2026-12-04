@@ -100,6 +100,7 @@ input[type='date'] { font: inherit; color: var(--fg); background: var(--field); 
 .viz-dot { stroke: var(--surface-1); stroke-width: 2; }
 .viz-dot.s1, .viz-bar.s1 { fill: var(--series-1); }
 .viz-dot.s2 { fill: var(--series-2); }
+.viz-bar.rest { fill: var(--series-1); opacity: .35; }
 .viz-dot.s3 { fill: var(--series-3); }
 .viz-legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; color: var(--text-secondary); margin: .25rem 0; }
 .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: middle; }

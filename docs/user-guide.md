@@ -16,7 +16,7 @@ Spashta turns an export from your project tool into standard project numbers, wi
 
 | Tab | Question it answers | What the file needs |
 |---|---|---|
-| Overview | Where does my project stand? One health status, CPI and SPI on a ruler, key numbers, "Why is it red?" (tasks pulling cost or schedule down) and "Fix these first" (shows what you loaded on Import) | Nothing extra; load a file on Import first |
+| Overview | Where does my project stand? One health status, CPI and SPI on a ruler, key numbers, "Why is it red?" (tasks pulling cost or schedule down), "How few tasks make up the problem?" (Pareto view with a cut-off you choose) and "Fix these first" (shows what you loaded on Import) | Nothing extra; load a file on Import first |
 | Import | Cost, schedule and forecast in hours: CPI, SPI, EAC, ETC, VAC, TCPI, earned schedule, data quality | Task name, planned hours, % complete; actual hours for cost; start and finish dates for schedule |
 | Template | No project tool, or one the app cannot read yet? Download the Excel or CSV template (or the filled example), fill it in and upload it. The app sets itself up | Nothing: it is a download and instructions page |
 | Portfolio | Which projects need attention? | One file per project (or one template file with a Project column); roll up by project, programme, team or all; stage-gate view by phase, who has not updated, data quality by project (needs the template's Projects sheet); priority score, demand against capacity across projects and a risk heat map across projects (section 6); priority score, demand against capacity across projects and a risk heat map across projects (section 6) |

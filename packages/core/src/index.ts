@@ -28,6 +28,7 @@ export * from './mspdi';
 export * from './defects';
 export * from './template';
 export * from './drilldown';
+export * from './pareto';
 export * from './milestones';
 export * from './raid';
 export * from './snapshots';

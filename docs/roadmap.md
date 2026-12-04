@@ -61,6 +61,7 @@ Each release is built the same way: confirm formulas from independent sources, b
 | F6 | v1.6.5 | BUILT (in the v1.6.6 upload) | Lag and lead on links (Planning tab and MS Project XML); matched MS Project 55/55 on the sample | Claude |
 | F7 | v1.6.6 | BUILT | Contact email set; LICENSE finished; Terms of use page; contributor terms fixed | Claude |
 | F8 | v1.6.7 | BUILT, LIVE (merged 4 Dec 2026) | Terms of use: Indian courts clause | Claude |
+| F9 | v1.7.0 | BUILT, awaiting your check | **Pareto view (the vital few):** ranked overrun and delay by task, running total, chart, cut-off entered by the user; Learn entry | Claude |
 | H | not yet | WAITING | **Smartsheet adapter:** needs a real task or Gantt sheet export (the file shared so far was a project register, which the project-list import handles) | User sends a file |
 | A | none | WAITING | **Real-data validation:** one real Microsoft Project XML file (names changed); fix whatever it shows. Also: confirm Vidyaai owns the project; the App Store "vidyaai" question | User sends a file; Claude fixes |
 | I | later | OPTIONAL | "Paste your column names" helper; Trello reader if wanted; optional live connections with tokens held in memory only (biggest and riskiest, only if people ask) | Claude |
