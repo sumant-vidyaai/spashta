@@ -85,9 +85,9 @@ describe('Depends on cells', () => {
     expect(parseDependsOn('3,3').ids).toEqual(['3']);
   });
   it('reports lag, lead and other link types instead of using them', () => {
-    const r = parseDependsOn('4, 5SS, 6+2d, 7 FS, A: 2d');
+    const r = parseDependsOn('4, 5SS, 6+2x, 7 FS, A: 2d, B+50%');
     expect(r.ids).toEqual(['4']);
-    expect(r.unsupported).toEqual(['5SS', '6+2d', '7 FS', 'A: 2d']);
+    expect(r.unsupported).toEqual(['5SS', '6+2x', '7 FS', 'A: 2d', 'B+50%']);
   });
 });
 
@@ -104,5 +104,49 @@ describe('counted-day dates', () => {
   });
   it('calendar days count every day', () => {
     expect(countedDayDate('2026-03-27', 3, 'calendar')).toBe('2026-03-30');
+  });
+});
+
+describe('lag and lead', () => {
+  const tl = (id: string, d: number, lags: Record<string, number> = {}) => ({ id, duration: d, preds: Object.keys(lags), lags });
+  it('a lag pushes the successor later (hand-worked): A(5) -> +3 -> B(2), C(10) parallel', () => {
+    // A 0-5, B starts 5+3 = 8, ends 10. C 0-10. Finish 10; both A-B and C critical.
+    const r = analyseNetwork([tl('A', 5), tl('B', 2, { A: 3 }), tl('C', 10)]);
+    expect(row(r, 'B').es).toBe(8); expect(row(r, 'B').ef).toBe(10);
+    expect(r.duration).toBe(10);
+    expect(row(r, 'A').totalFloat).toBe(0); expect(row(r, 'A').critical).toBe(true);
+    expect(row(r, 'A').lf).toBe(5); // B's late start 8 minus the lag 3
+    expect(row(r, 'A').freeFloat).toBe(0);
+  });
+  it('lag changes which path is critical', () => {
+    // Without lag: A(5)->B(2)=7, C(6). C is not critical... C finish 6, project 7. With 3-day lag: B 8-10, project 10, A critical, C float 4.
+    const without = analyseNetwork([tl('A', 5), tl('B', 2, { A: 0 }), tl('C', 6)]);
+    expect(without.duration).toBe(7); expect(row(without, 'C').totalFloat).toBe(1);
+    const withLag = analyseNetwork([tl('A', 5), tl('B', 2, { A: 3 }), tl('C', 6)]);
+    expect(withLag.duration).toBe(10); expect(row(withLag, 'C').totalFloat).toBe(4);
+  });
+  it('a lead lets the successor start before the predecessor finishes, never before day 0', () => {
+    const r = analyseNetwork([tl('A', 5), tl('B', 4, { A: -2 })]);
+    expect(row(r, 'B').es).toBe(3); expect(r.duration).toBe(7);
+    const r2 = analyseNetwork([tl('A', 1), tl('B', 4, { A: -3 })]);
+    expect(row(r2, 'B').es).toBe(0); // 1 - 3 = -2, held at day 0
+    expect(r2.duration).toBe(4);
+  });
+  it('free float counts the lag: A(2), B after A+1d(2), C(8) parallel', () => {
+    const r = analyseNetwork([tl('A', 2), tl('B', 2, { A: 1 }), tl('C', 8)]);
+    // B es 3 ef 5; project 8; A: free = es(B) - lag - ef(A) = 3-1-2 = 0; total = ls - es; lf(A)=ls(B)-1; ls(B)=8-2=6 -> lf 5 -> ls 3 -> total 3
+    expect(row(r, 'A').freeFloat).toBe(0); expect(row(r, 'A').totalFloat).toBe(3);
+    expect(row(r, 'B').totalFloat).toBe(3);
+  });
+});
+describe('parseDependsOn lags', () => {
+  it('reads +Nd and -Nd and keeps hyphenated ids', () => {
+    const r = parseDependsOn('A+2d, B-1d, W-8');
+    expect(r.ids).toEqual(['A', 'B', 'W-8']);
+    expect(r.lags).toEqual({ A: 2, B: -1 });
+  });
+  it('a known id that looks like a lead is an id', () => {
+    const r = parseDependsOn('W-8d', new Set(['W-8d']));
+    expect(r.ids).toEqual(['W-8d']); expect(r.lags).toEqual({});
   });
 });

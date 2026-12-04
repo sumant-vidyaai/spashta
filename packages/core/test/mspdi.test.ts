@@ -115,3 +115,30 @@ describe('parseMspdi links', () => {
     expect(n).toContain('1 link points to a summary or unnamed task');
   });
 });
+
+describe('parseMspdi lags and leads', () => {
+  const link = (uid: string, lag: string, fmt?: string) => `<PredecessorLink><PredecessorUID>${uid}</PredecessorUID><Type>1</Type><LinkLag>${lag}</LinkLag>${fmt === undefined ? '' : `<LagFormat>${fmt}</LagFormat>`}</PredecessorLink>`;
+  const build = (links: string, mpd = '<MinutesPerDay>480</MinutesPerDay>') => parseMspdi(`<Project>${mpd}<Tasks>
+    <Task><UID>1</UID><ID>1</ID><Name>A</Name></Task>
+    <Task><UID>2</UID><ID>2</ID><Name>B</Name>${links}</Task></Tasks></Project>`);
+  const dep = (r: ReturnType<typeof parseMspdi>) => r.table.rows[1]?.[r.table.headers.indexOf('Depends on')];
+  it('reads a 3-day lag (14400 tenths of a minute, 8-hour day, days format)', () => {
+    const r = build(link('1', '14400', '7'));
+    expect(dep(r)).toBe('1+3d');
+    expect(r.notes.join(' ')).toContain('1 finish-to-start link has a lag');
+  });
+  it('reads a lead as a negative number of days and hours as days', () => {
+    expect(dep(build(link('1', '-4800', '7')))).toBe('1-1d');
+    expect(dep(build(link('1', '48000', '5')))).toBe('1+10d'); // 4800 minutes / 480 = 10 days, written in hours
+    expect(dep(build(link('1', '4800', '3')))).toBe('1+1d'); // 480 minutes
+  });
+  it('does not read elapsed, percent, part-day, unitless or no-working-day lags', () => {
+    for (const x of [link('1', '14400', '8'), link('1', '14400', '19'), link('1', '2400', '7'), link('1', '14400')]) {
+      const r = build(x);
+      expect(dep(r)).toBe('');
+      expect(r.notes.join(' ')).toContain('could not be read safely');
+    }
+    expect(dep(build(link('1', '14400', '7'), ''))).toBe('');
+  });
+  it('a zero lag stays a plain link', () => { expect(dep(build(link('1', '0', '7')))).toBe('1'); });
+});

@@ -379,3 +379,7 @@ Monetization (paid features) and the contribution link wait until Spashta has a 
 - New Terms of use page (`#/terms`, footer link) for the free service: what it is, data, use, no warranty, limit of liability, changes, Indian law. No payment, refund or delivery text, because payments are on hold.
 - Not decided and not invented: the legal name and address of Vidyaai (copyright line still says "Vidyaai"), and which city's courts apply (the text says only the laws of India).
 - Open: the Privacy page does not mention Cloudflare's visit counter (removed in v1.5.1 at the owner's request), but the security policy still allows its script. If the counter is switched on, the Privacy page should say so.
+
+## v1.6.7 – Terms: Indian courts (4 December 2026)
+
+- At the owner's request the Terms of use now say that any legal proceeding about the terms or about Spashta is subject to the exclusive jurisdiction of the courts in India, besides the laws of India already named. No city is named because the owner has not chosen one; the owner may add one later. Same drafting caveat as v1.6.6: not legal advice.

@@ -114,10 +114,14 @@ describe('Workfront report with Task / Ref No. / Due Date columns (made-up row)'
     expect(sug?.suggestedRule).toBe('status_based');
     expect(sug?.notes.join(' ')).toMatch(/Hours Variance/);
     expect(sug?.notes.join(' ')).not.toMatch(/holds minutes/);
+    expect(sug?.notes.join(' ')).not.toMatch(/Workfront reports a % complete/);
+    expect(sug?.notes.join(' ')).toMatch(/matched the columns of one real Workfront report/);
   });
   it('keeps the tool-reported rule when a % complete column exists', () => {
     const w = TABLE_ADAPTERS.find((a) => a.id === 'workfront-export');
-    expect(w?.suggest([...headers, 'Percent Complete']).suggestedRule).toBe('tool_reported');
+    const withPct = w?.suggest([...headers, 'Percent Complete']);
+    expect(withPct?.suggestedRule).toBe('tool_reported');
+    expect(withPct?.notes.join(' ')).toMatch(/Workfront reports a % complete/);
   });
   it('reads "6131 Hours" and "1 Hour" as hours', () => {
     expect([parseQuantity('6131 Hours').value, parseQuantity('6131 Hours').unit]).toEqual([6131, 'hours']);

@@ -8,9 +8,17 @@ import { dayCounter, type DayRule } from './dates';
  *   backward pass - late finish = the smallest late start of the successors (the project finish with none); late start = late finish - duration
  *   total float = late start - early start (= late finish - early finish); free float = the smallest early start of the successors - early finish
  *   critical = total float of 0. The critical path is the longest path through the network.
- * Only finish-to-start links with no lag or lead are supported.
+ * Only finish-to-start links are supported. A link may carry a lag (a wait, positive) or a lead (an overlap, negative) in whole counted days:
+ *   forward pass  - early start = the largest of (early finish of the predecessor + lag); never before day 0
+ *   backward pass - late finish of the predecessor = the smallest of (late start of the successor - lag)
+ *   free float    = the smallest of (early start of the successor - lag) - early finish
+ * With no lag every rule above reduces to the plain rule.
  */
-export interface NetworkTask { id: string; duration: number; preds: string[] }
+export interface NetworkTask {
+  id: string; duration: number; preds: string[];
+  /** Optional lag (+) or lead (-) in whole counted days, by predecessor id. A missing entry means no lag. */
+  lags?: Record<string, number>;
+}
 
 export interface NetworkRow {
   id: string; duration: number;
@@ -46,12 +54,17 @@ export function analyseNetwork(tasks: NetworkTask[]): NetworkResult {
   const known = new Set(list.map((t) => t.id));
   const unknown = new Set<string>(), selfDep: string[] = [];
   const preds = new Map<string, string[]>();
+  const lagOf = new Map<string, number>(); // key: `${predecessor}\u0000${successor}`
+  const key = (p: string, s: string): string => `${p}\u0000${s}`;
   for (const t of list) {
     const p: string[] = [];
     for (const x of t.preds) {
       if (x === t.id) { if (!selfDep.includes(t.id)) selfDep.push(t.id); continue; }
       if (!known.has(x)) { unknown.add(`${t.id} <- ${x}`); continue; }
       if (!p.includes(x)) p.push(x);
+      const raw = t.lags?.[x];
+      const lag = typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+      lagOf.set(key(x, t.id), lag);
     }
     preds.set(t.id, p);
   }
@@ -78,19 +91,19 @@ export function analyseNetwork(tasks: NetworkTask[]): NetworkResult {
   const dur = new Map(list.map((t) => [t.id, t.duration]));
   const es = new Map<string, number>(), ef = new Map<string, number>();
   for (const id of order) {
-    const s = Math.max(0, ...(preds.get(id) ?? []).map((p) => ef.get(p) as number));
+    const s = Math.max(0, ...(preds.get(id) ?? []).map((p) => (ef.get(p) as number) + (lagOf.get(key(p, id)) ?? 0)));
     es.set(id, s); ef.set(id, s + (dur.get(id) as number));
   }
   const duration = Math.max(0, ...[...ef.values()]);
   const ls = new Map<string, number>(), lf = new Map<string, number>();
   for (const id of [...order].reverse()) {
     const s = succ.get(id) ?? [];
-    const f = s.length === 0 ? duration : Math.min(...s.map((x) => ls.get(x) as number));
+    const f = s.length === 0 ? duration : Math.min(...s.map((x) => (ls.get(x) as number) - (lagOf.get(key(id, x)) ?? 0)));
     lf.set(id, f); ls.set(id, f - (dur.get(id) as number));
   }
   const rows: NetworkRow[] = order.map((id) => {
     const s = succ.get(id) ?? [];
-    const free = (s.length === 0 ? duration : Math.min(...s.map((x) => es.get(x) as number))) - (ef.get(id) as number);
+    const free = (s.length === 0 ? duration : Math.min(...s.map((x) => (es.get(x) as number) - (lagOf.get(key(id, x)) ?? 0)))) - (ef.get(id) as number);
     const tf = (ls.get(id) as number) - (es.get(id) as number);
     return { id, duration: dur.get(id) as number, es: es.get(id) as number, ef: ef.get(id) as number, ls: ls.get(id) as number, lf: lf.get(id) as number, totalFloat: tf, freeFloat: free, critical: tf === 0, preds: preds.get(id) ?? [] };
   });
@@ -100,17 +113,29 @@ export function analyseNetwork(tasks: NetworkTask[]): NetworkResult {
 
 /**
  * Reads a "Depends on" cell: task ids separated by commas or semicolons. Ids may contain hyphens (W-8) and dots.
- * Anything written like a lag, lead or link type ("5+2d", "5SS", "5FS", "A: 2d", an id with a space) is reported and not used, never guessed.
+ * A lag or lead is written after the id as "+Nd" (wait N counted days) or "-Nd" (overlap N counted days), e.g. "A+2d" or "A-1d";
+ * the "d" is required so that an id such as "W-8" is never mistaken for a lead. When `known` (the ids that exist) is given, a whole
+ * entry that is a known id is always read as an id. Anything else written like a lag, a lead or a link type ("5SS", "5FS", "A: 2d",
+ * "A+50%", an id with a space) is reported and not used, never guessed.
  */
-export function parseDependsOn(text: string | null | undefined): { ids: string[]; unsupported: string[] } {
+export function parseDependsOn(text: string | null | undefined, known?: ReadonlySet<string>): { ids: string[]; lags: Record<string, number>; unsupported: string[] } {
   const ids: string[] = [], unsupported: string[] = [];
+  const lags: Record<string, number> = {};
   for (const raw of (text ?? '').split(/[,;]/)) {
     const t = raw.trim();
     if (t === '') continue;
+    if (known?.has(t)) { if (!ids.includes(t)) ids.push(t); continue; }
+    const m = /^(\S+?)([+-])(\d+)d$/i.exec(t);
+    if (m) {
+      const id = m[1] as string, lag = (m[2] === '-' ? -1 : 1) * Number(m[3]);
+      if (!ids.includes(id)) { ids.push(id); lags[id] = lag; }
+      else if (lag > (lags[id] ?? 0)) lags[id] = lag; // the same task twice: the longer wait is the stricter rule
+      continue;
+    }
     if (/\s|\+|:/.test(t) || /\d(SS|FF|SF|FS)$/i.test(t)) { unsupported.push(t); continue; }
     if (!ids.includes(t)) ids.push(t);
   }
-  return { ids, unsupported };
+  return { ids, lags, unsupported };
 }
 
 /** Date of the counted day with this 0-based index, counting from `start` (start itself counts if it is a counted day). */

@@ -52,6 +52,7 @@ export function SiteShell({ route, children }: { route: Route; children: ReactNo
             <ul>
               <li><a href={href('about')}>Our promises</a></li>
               <li><a href={href('privacy')}>Privacy</a></li>
+              <li><a href={href('terms')}>Terms of use</a></li>
               <li><a href={href('contact')}>Contact</a></li>
             </ul>
           </nav>

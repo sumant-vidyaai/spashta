@@ -72,6 +72,8 @@ interface AdapterSpec {
   extraNotes?: (mapping: ColumnMapping, headers: string[]) => string[];
   /** Rule to suggest when the file has no % complete column, so tasks are not all left out. */
   ruleWhenNoPercent?: PercentRule;
+  /** Replaces the usual "date names not confirmed" note when the date columns were seen in a real file. */
+  datesNote?: string;
 }
 
 function makeAdapter(spec: AdapterSpec): TableAdapter {
@@ -109,7 +111,7 @@ function makeAdapter(spec: AdapterSpec): TableAdapter {
       } else if (spec.columns.start.length === 0 || spec.columns.finish.length === 0) {
         notes.push('This tool\'s export has no planned start date, so schedule performance (SPI) cannot be worked out from it. Choose date columns in step 1 if your file has them.');
       } else {
-        notes.push('Date column names are this tool\'s usual field names but are not confirmed from its documentation. Please check the start and finish choices in step 1.');
+        notes.push(spec.datesNote ?? 'Date column names are this tool\'s usual field names but are not confirmed from its documentation. Please check the start and finish choices in step 1.');
       }
       if (spec.columns.planned.length > 0 && mapping.planned === null) {
         notes.push('No planned-effort column was found, so tasks will be left out until you choose one in step 1.');
@@ -246,14 +248,15 @@ export const workfrontAdapter = makeAdapter({
   defaultUnit: 'hours',
   suggestedRule: 'tool_reported',
   ruleWhenNoPercent: 'status_based',
+  datesNote: 'Start Date and Due Date matched the columns of one real Workfront report, but report columns are chosen by whoever built the view. Please check the start and finish choices in step 1.',
   notes: [
     'Report columns in Workfront are chosen by whoever built the view, so names can differ. Please check the choices in step 1.',
     'Adobe documents that Planned Hours is stored in minutes in the database, and Actual Hours in hours. A report column labelled in hours is shown in hours; in one real report a task checked against Workfront matched. Please still check a few values in your own report.',
-    'Workfront reports a % complete, but it is the tool\'s own figure. You can switch to a status-based rule if you do not trust it.',
   ],
-  extraNotes: (_m, headers) => {
+  extraNotes: (m, headers) => {
     const has = (n: string) => findHeader(headers, [n]) !== null;
     const out: string[] = [];
+    if (m.percent !== null) out.push('Workfront reports a % complete, but it is the tool\'s own figure. You can switch to a status-based rule if you do not trust it.');
     if (has('hours variance') && has('actual hours') && has('planned hours')) {
       out.push('This report has a "Hours Variance" column. In one task checked against Workfront (planned 8 hours, actual 6 hours) Actual Hours matched Workfront, but Hours Variance did not (the report showed 7.9 where Workfront showed 2). Spashta does not use that column: it uses Planned Hours and Actual Hours directly.');
     }

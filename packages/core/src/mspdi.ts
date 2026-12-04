@@ -52,6 +52,20 @@ export function parseMspdiDate(v: unknown): string | null {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? `${m[1]}-${m[2]}-${m[3]}` : null;
 }
 
+/**
+ * Microsoft's LinkLag is in tenths of a minute and needs a LagFormat (3 = minutes, 5 = hours, 7 = days, all working time; the same
+ * codes with a "?" are the same units marked as estimates: 35, 37, 39). Elapsed (4, 6, 8), weeks, months and percentages are not read.
+ * Returns whole working days (negative for a lead), or null when it cannot be done without guessing.
+ */
+export function lagInDays(linkLag: string, lagFormat: string, minutesPerDay: number): number | null {
+  if (!['3', '5', '7', '35', '37', '39'].includes(lagFormat)) return null;
+  const tenths = Number(linkLag);
+  if (!Number.isFinite(tenths) || !Number.isFinite(minutesPerDay) || minutesPerDay <= 0) return null;
+  const days = tenths / 10 / minutesPerDay;
+  const whole = Math.round(days);
+  return Math.abs(days - whole) < 1e-9 ? whole : null;
+}
+
 interface Node { [k: string]: unknown }
 const asNode = (v: unknown): Node => (typeof v === 'object' && v !== null ? (v as Node) : {});
 
@@ -97,8 +111,9 @@ export function parseMspdi(xml: string): MspdiResult {
     if (isTrue(t.Summary) || str(t.Name) === '') continue;
     keptId.set(str(t.UID), str(t.ID) || str(t.UID));
   }
-  let linksOther = 0, linksLagged = 0, linksMissing = 0, linksKept = 0;
+  let linksOther = 0, linksLagged = 0, linksWithLag = 0, linksMissing = 0, linksKept = 0;
 
+  const minutesPerDay = Number(str(project.MinutesPerDay));
   let summary = 0, unnamed = 0, badDuration = 0, badDate = 0, noBaseline = 0;
   const rows: string[][] = [];
   for (const t of tasks) {
@@ -122,15 +137,21 @@ export function parseMspdi(xml: string): MspdiResult {
     };
     const pct = str(hasWorkPct ? t.PercentWorkComplete : t.PercentComplete);
     const uid = str(t.UID);
-    // Only finish-to-start links with no lag are read (type 1 = FS in Microsoft's schema). Others are counted, never guessed.
+    // Only finish-to-start links are read (type 1 = FS in Microsoft's schema). A lag or lead is read only when it is in working
+    // minutes, hours or days and comes to whole days of the plan's working day; anything else is counted, never guessed.
     const deps: string[] = [];
     for (const l of arr(t.PredecessorLink as unknown).map(asNode)) {
       const target = keptId.get(str(l.PredecessorUID));
       if (str(l.Type) !== '1') { linksOther += 1; continue; }
-      const lag = str(l.LinkLag);
-      if (lag !== '' && Number(lag) !== 0) { linksLagged += 1; continue; }
+      const lagText = str(l.LinkLag);
+      let suffix = '';
+      if (lagText !== '' && Number(lagText) !== 0) {
+        const days = lagInDays(lagText, str(l.LagFormat), minutesPerDay);
+        if (days === null) { linksLagged += 1; continue; }
+        if (days !== 0) { suffix = `${days > 0 ? '+' : '-'}${Math.abs(days)}d`; linksWithLag += 1; }
+      }
       if (target === undefined) { linksMissing += 1; continue; }
-      if (!deps.includes(target)) deps.push(target);
+      if (!deps.some((d) => d.replace(/[+-]\d+d$/, '') === target)) deps.push(target + suffix);
       linksKept += 1;
     }
     rows.push([
@@ -152,7 +173,8 @@ export function parseMspdi(xml: string): MspdiResult {
   if (people.size === 0) notes.push('No resource assignments were found, so the Assignee column is empty.');
   if (linksKept > 0) notes.push(`${linksKept} finish-to-start link${linksKept === 1 ? '' : 's'} read into "Depends on" (used by the Planning tab).`);
   if (linksOther > 0) notes.push(`${linksOther} link${linksOther === 1 ? ' is' : 's are'} not finish-to-start (start-to-start, finish-to-finish or start-to-finish) and ${linksOther === 1 ? 'was' : 'were'} not read.`);
-  if (linksLagged > 0) notes.push(`${linksLagged} finish-to-start link${linksLagged === 1 ? ' has' : 's have'} a lag or lead and ${linksLagged === 1 ? 'was' : 'were'} not read.`);
+  if (linksWithLag > 0) notes.push(`${linksWithLag} finish-to-start link${linksWithLag === 1 ? ' has' : 's have'} a lag (wait) or lead (overlap), read as whole working days (for example "5+2d") using the plan's working day of ${minutesPerDay / 60} hours.`);
+  if (linksLagged > 0) notes.push(`${linksLagged} finish-to-start link${linksLagged === 1 ? ' has' : 's have'} a lag or lead that could not be read safely (elapsed time, a percentage, part of a day, or no unit or working-day length in the file) and ${linksLagged === 1 ? 'was' : 'were'} not read.`);
   if (linksMissing > 0) notes.push(`${linksMissing} link${linksMissing === 1 ? ' points' : 's point'} to a summary or unnamed task that is not in the table and ${linksMissing === 1 ? 'was' : 'were'} not read.`);
   notes.push('A task assigned to several people lists them separated by "; "; the Resources and Cost tabs do not split hours between people.');
 

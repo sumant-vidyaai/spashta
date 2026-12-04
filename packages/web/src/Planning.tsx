@@ -94,9 +94,9 @@ export function PlanningScreen({ shared, onGoImport }: { shared: SharedData | nu
         if (firstStart === null || s < firstStart) firstStart = s;
       } else if (it.baselineStart !== null && (firstStart === null || it.baselineStart < firstStart)) firstStart = it.baselineStart;
       if (view === 'remaining' && done) duration = 0;
-      const parsed = parseDependsOn(jD < 0 ? '' : rows[i]?.[jD]);
+      const parsed = parseDependsOn(jD < 0 ? '' : rows[i]?.[jD], keptIds);
       unsupported += parsed.unsupported.length;
-      tasks.push({ id: it.id, duration, preds: parsed.ids });
+      tasks.push({ id: it.id, duration, preds: parsed.ids, lags: parsed.lags });
       meta.set(it.id, { name: it.name, milestone, done });
     });
     // Links to tasks that were left out (cancelled, no dates, other project) are dropped and listed, never guessed.
@@ -106,6 +106,7 @@ export function PlanningScreen({ shared, onGoImport }: { shared: SharedData | nu
       t.preds = t.preds.filter((p) => keptIds.has(p) || p === t.id);
     }
     const net = tasks.length > 0 ? analyseNetwork(tasks) : null;
+    const lagLinks = tasks.reduce((n, t) => n + t.preds.filter((p) => (t.lags?.[p] ?? 0) !== 0).length, 0);
     const anyLinks = tasks.some((t) => t.preds.length > 0);
     const startDate = view === 'remaining' ? (shared.statusDate || firstStart) : firstStart;
     const dates = (es: number, ef: number, duration: number) => {
@@ -119,7 +120,7 @@ export function PlanningScreen({ shared, onGoImport }: { shared: SharedData | nu
     const latestPlanned = plannedFinishes.length > 0 ? (plannedFinishes[plannedFinishes.length - 1] as string) : null;
     const networkFinish = net && !net.failed && net.duration > 0 && startDate ? countedDayDate(startDate, net.duration - 1, rule) : null;
     if (noId.length > 0) notes.push(`${noId.length} row${noId.length === 1 ? ' has' : 's have'} no ID and ${noId.length === 1 ? 'was' : 'were'} left out of the critical path (rows ${noId.slice(0, 8).join(', ')}${noId.length > 8 ? ', ...' : ''}).`);
-    return { three, tpDone, net, tasks, meta, noDates, droppedLinks, unsupported, anyLinks, dates, latestPlanned, networkFinish, notes, startDate, jD, jO, jP };
+    return { three, tpDone, net, tasks, meta, noDates, droppedLinks, unsupported, lagLinks, anyLinks, dates, latestPlanned, networkFinish, notes, startDate, jD, jO, jP };
   }, [shared, oCol, pCol, dCol, tCol, prCol, project, view]);
 
   // Reserves
@@ -263,7 +264,7 @@ export function PlanningScreen({ shared, onGoImport }: { shared: SharedData | nu
               Task length is the number of counted days between its planned start and finish (inclusive), using your Weekdays or All days setting and holidays.
             </p>
             <ul className="note">
-              <li>Only finish-to-start links with no lag are used. Start-to-start, finish-to-finish, lags and leads are not worked out.</li>
+              <li>Only finish-to-start links are used. A wait (lag) or overlap (lead) can be written after the ID as "A+2d" or "A-1d" and is counted in the same counted days as task lengths. Start-to-start, finish-to-finish and percentage or elapsed-time lags are not worked out.{calc.lagLinks > 0 && ` ${calc.lagLinks} link${calc.lagLinks === 1 ? ' has' : 's have'} a lag or lead.`}</li>
               <li>Dependencies are never inferred from dates; only what the "Depends on" column says is used.</li>
               {view === 'remaining' && <li>In the remaining-work view a started task still counts its full planned length; no part of it is credited.</li>}
               {view === 'plan' && <li>The whole-plan view dates the network from the earliest planned start and ignores progress.</li>}
@@ -274,7 +275,7 @@ export function PlanningScreen({ shared, onGoImport }: { shared: SharedData | nu
                 <ul>
                   {calc.noDates.length > 0 && <li>{calc.noDates.length} task{calc.noDates.length === 1 ? '' : 's'} without both planned dates ({calc.noDates.slice(0, 10).join(', ')}{calc.noDates.length > 10 ? ', ...' : ''}). Links to them were dropped, which can make the path look shorter than it is.</li>}
                   {calc.droppedLinks.length > 0 && <li>{calc.droppedLinks.length} link{calc.droppedLinks.length === 1 ? '' : 's'} to a task that is cancelled, left out or in another project: {calc.droppedLinks.slice(0, 6).join('; ')}{calc.droppedLinks.length > 6 ? '; ...' : ''}.</li>}
-                  {calc.unsupported > 0 && <li>{calc.unsupported} dependency entr{calc.unsupported === 1 ? 'y' : 'ies'} written with a lag, lead or link type, which is not supported.</li>}
+                  {calc.unsupported > 0 && <li>{calc.unsupported} dependency entr{calc.unsupported === 1 ? 'y' : 'ies'} written in a form that is not supported (a link type other than finish-to-start, or a lag that is not whole days like "+2d"), so not used.</li>}
                   {calc.notes.map((n, i) => <li key={i}>{n}</li>)}
                 </ul>
               </div>

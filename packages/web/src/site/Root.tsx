@@ -8,9 +8,10 @@ import { ResourcesPage } from './pages/ResourcesPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { TermsPage } from './pages/TermsPage';
 
-export type Route = 'home' | 'product' | 'how' | 'resources' | 'about' | 'contact' | 'privacy' | 'app';
-const PATHS: Record<Route, string> = { home: '#/', product: '#/product', how: '#/how-it-works', resources: '#/resources', about: '#/about', contact: '#/contact', privacy: '#/privacy', app: '#/app' };
+export type Route = 'home' | 'product' | 'how' | 'resources' | 'about' | 'contact' | 'privacy' | 'terms' | 'app';
+const PATHS: Record<Route, string> = { home: '#/', product: '#/product', how: '#/how-it-works', resources: '#/resources', about: '#/about', contact: '#/contact', privacy: '#/privacy', terms: '#/terms', app: '#/app' };
 export const href = (r: Route) => PATHS[r];
 const TITLES: Record<Exclude<Route, 'app'>, string> = {
   home: 'Spashta: know where your project stands',
@@ -20,6 +21,7 @@ const TITLES: Record<Exclude<Route, 'app'>, string> = {
   about: 'About Spashta',
   contact: 'Contact Spashta',
   privacy: 'Privacy',
+  terms: 'Terms of use',
 };
 
 function parse(hash: string): Route {
@@ -31,6 +33,7 @@ function parse(hash: string): Route {
   if (h === '#/about') return 'about';
   if (h === '#/contact') return 'contact';
   if (h === '#/privacy') return 'privacy';
+  if (h === '#/terms') return 'terms';
   return 'home';
 }
 
@@ -77,6 +80,7 @@ export function Root() {
           {route === 'about' && <AboutPage />}
           {route === 'contact' && <ContactPage />}
           {route === 'privacy' && <PrivacyPage />}
+          {route === 'terms' && <TermsPage />}
         </SiteShell>
       )}
       {appOpened && <div hidden={route !== 'app'} className="app-root"><App exampleSignal={exampleSignal} goto={goto} /></div>}
